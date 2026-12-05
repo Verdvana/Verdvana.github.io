@@ -68,7 +68,7 @@
   title: 二维码裸屏直传
   desc: >
     无需安装 App，也无需网络、蓝牙、NFC 等通信协议：屏幕直接播放文件二维码，浏览器摄像头扫描后经双层 CRC32 校验无损还原。
-  thumb: /assets/labs/thumbs/optical_transfer.jpg
+  thumb: /assets/labs/thumbs/optical_transfer.webp
   tags: [Communication]
   order: 8
 
