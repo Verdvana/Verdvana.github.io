@@ -166,7 +166,7 @@
 
 /* ---------- camera ---------- */
 .ot-video-box{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;}
-.ot-video-box video{width:100%;height:100%;object-fit:cover;display:block;}
+.ot-video-box video{width:100%;height:100%;object-fit:contain;display:block;}
 .ot-video-box .roi{
   position:absolute;inset:0;margin:auto;border:2px solid rgba(125,240,196,.75);
   border-radius:8px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.28);

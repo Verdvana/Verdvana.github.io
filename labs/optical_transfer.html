@@ -61,10 +61,11 @@ extra_css:
 
         <div class="ot-card">
           <div class="hd"><span class="ot-dot g"></span><h3>2 · 链路参数</h3>
-            <span class="hd-extra" id="txPreset">高速 · 近距离</span>
+            <span class="hd-extra" id="txPreset">稳传 · 默认</span>
           </div>
           <div class="bd">
             <div class="ot-bar">
+              <button class="ot-btn mini" data-preset="stable">稳传 · 默认</button>
               <button class="ot-btn mini" data-preset="safe">保守 · 远距离</button>
               <button class="ot-btn mini" data-preset="balanced">均衡</button>
               <button class="ot-btn mini" data-preset="fast">高速 · 近距离</button>
@@ -78,8 +79,8 @@ extra_css:
               <div>
                 <label>纠错等级</label>
                 <select id="cfgEc">
-                  <option value="L" selected>L · 7%（容量最大）</option>
-                  <option value="M">M · 15%</option>
+                  <option value="L">L · 7%（容量最大）</option>
+                  <option value="M" selected>M · 15%</option>
                   <option value="Q">Q · 25%</option>
                   <option value="H">H · 30%</option>
                 </select>
@@ -102,8 +103,8 @@ extra_css:
               <div>
                 <label>多码并排（空间复用）</label>
                 <select id="cfgGrid">
-                  <option value="1">1 × 1 · 单码</option>
-                  <option value="2" selected>2 × 2 · 4 码（4× 吞吐）</option>
+                  <option value="1" selected>1 × 1 · 单码</option>
+                  <option value="2">2 × 2 · 4 码（4× 吞吐）</option>
                   <option value="3">3 × 3 · 9 码（9× 吞吐）</option>
                   <option value="4">4 × 4 · 16 码（需高清摄像头）</option>
                 </select>
@@ -135,18 +136,18 @@ extra_css:
               </div>
             </div>
             <div>
-              <label>播放帧率 <span class="ot-slider-val" id="cfgFpsVal">15 fps</span>
+              <label>播放帧率 <span class="ot-slider-val" id="cfgFpsVal">7 fps</span>
                 <span style="opacity:.5">（不超过屏幕刷新率）</span></label>
-              <input type="range" id="cfgFps" min="1" max="60" step="1" value="15"/>
+              <input type="range" id="cfgFps" min="1" max="60" step="1" value="7"/>
             </div>
             <div class="ot-field-row">
               <div>
-                <label>模块像素 <span class="ot-slider-val" id="cfgCellVal">4 px</span></label>
-                <input type="range" id="cfgCell" min="2" max="14" step="1" value="4"/>
+                <label>模块像素 <span class="ot-slider-val" id="cfgCellVal">8 px</span></label>
+                <input type="range" id="cfgCell" min="2" max="14" step="1" value="8"/>
               </div>
               <div>
                 <label>元数据插入间隔（帧）</label>
-                <input type="number" id="cfgMetaEvery" min="0" max="500" step="1" value="48"/>
+                <input type="number" id="cfgMetaEvery" min="0" max="500" step="1" value="16"/>
               </div>
             </div>
             <label class="ot-check"><input type="checkbox" id="cfgLoop" checked/> 循环播放（推荐）</label>
@@ -190,6 +191,13 @@ extra_css:
             </div>
             <div class="ot-progress-outer"><div class="ot-progress-inner" id="txBar"></div></div>
             <canvas id="txGrid" height="10"></canvas>
+            <div class="ot-note">卡在最后几片？从接收端复制补传码，保持原文件与分片设置，发送端只播缺的片。</div>
+            <div class="ot-bar">
+              <input id="txRepairCode" type="text" placeholder="粘贴接收端补传码" aria-label="补传码" autocomplete="off" spellcheck="false"/>
+              <button class="ot-btn" id="btnRepair" disabled>只播缺片</button>
+              <button class="ot-btn" id="btnRepairClear" disabled>恢复全量</button>
+            </div>
+            <div class="ot-note" id="txRepairMsg" role="status"></div>
           </div>
         </div>
         <div class="ot-card">
@@ -197,7 +205,7 @@ extra_css:
           <div class="bd">
             <div class="ot-note">
               建议流程：① 本机 A 打开“发送端”选择文件并全屏播放；② 手机/本机 B 打开“接收端”开启摄像头对准屏幕；
-              ③ 保持画面清晰、二维码完整入框，等待进度到 100% 后下载文件。
+              ③ 优先用「稳传 · 默认」，让二维码完整入框；收到全部分片和 META 并校验通过后下载。
             </div>
             <div class="ot-note warn">
               摄像头 API 需要 <code>https</code> 或 <code>localhost</code> 环境；若解码困难，请降低二维码版本、降低帧率、提高纠错等级或增大模块像素。
@@ -317,8 +325,10 @@ extra_css:
               <div class="ot-row"><span class="k">校验</span><span class="v" id="rxVerify">—</span></div>
             </div>
             <div class="ot-bar">
+              <button class="ot-btn" id="btnCopyRepair" disabled>复制补传码</button>
               <button class="ot-btn primary" id="btnDownload" disabled><i class="fa-solid fa-download"></i> 下载还原文件</button>
             </div>
+            <input id="rxRepairCode" type="text" aria-label="接收端补传码" readonly hidden/>
             <div class="ot-preview" id="rxPreview"></div>
           </div>
         </div>
@@ -357,7 +367,7 @@ extra_css:
                 <input type="number" id="tsSize" min="1" max="512" value="24"/>
               </div>
             </div>
-            <label class="ot-check"><input type="checkbox" id="tsDrop" checked/> 模拟丢帧（丢弃 20% 帧后再补发一轮）</label>
+            <label class="ot-check"><input type="checkbox" id="tsDrop" checked/> 模拟丢片（第一轮漏掉约 20%，第二轮只补缺片）</label>
             <div class="ot-bar">
               <button class="ot-btn ok" id="btnTest"><i class="fa-solid fa-play"></i> 运行自检</button>
             </div>
@@ -424,7 +434,7 @@ extra_css:
           <h4>META Body</h4>
           <p>UTF-8 JSON：<code>{ "n": 文件名, "s": 上链字节数, "t": MIME, "c": 上链数据CRC32(hex),
           "k": 分片大小, "T": 分片总数, "z": 是否 deflate, "r": 解压后原始长度, "g": 多码网格 }</code>。
-          首帧即发 META，之后默认每 48 帧补发一次，接收端任何时刻入场都能立刻拿到元信息与解码提示（网格数、是否压缩）。</p>
+          首帧即发 META，之后默认每 16 个数据画面补发一次，接收端任何时刻入场都能立刻拿到元信息与解码提示（网格数、是否压缩）。</p>
 
           <h4>可靠性设计</h4>
           <ul>
@@ -442,7 +452,7 @@ extra_css:
             分区之间填中灰分隔带（既不像模块也不像静默区），接收端按同样网格切块、每块单独解码。2×2 即 4 倍，3×3 即 9 倍。</li>
             <li><b>② Worker 并行解码（打破解码瓶颈）</b>：jsQR 是纯 JS 单线程，1080p 全幅每帧要几十毫秒，
             这通常才是「实测速率上不去」的真凶。本工具起 2/4/8 个 Worker，各分块用
-            <code>postMessage(buf, [buf])</code> 零拷贝转移过去并行解码；上一帧未解完则跳过当前帧，避免任务堆积。</li>
+            <code>postMessage(buf, [buf])</code> 零拷贝转移过去并行解码；上一帧未解完则跳过当前帧；多码时按空闲线程数轮换扫描分区，避免任务堆积。</li>
             <li><b>③ 传输前 deflate 压缩（减少要传的量）</b>：用浏览器原生
             <code>CompressionStream('deflate-raw')</code>，压缩后小于原始 97% 才启用（图片/压缩包压不动就原样发），
             META 用 <code>z/r</code> 标记，接收端自动 inflate。文本/日志/未压缩数据常见省 50~80%。</li>
@@ -455,6 +465,7 @@ extra_css:
             <tbody>
               <tr><td>保守 · 远距离</td><td>v8 / Q</td><td>1×1</td><td>88 B</td><td>88 B</td><td>5</td><td>0.43 KB/s</td></tr>
               <tr><td>均衡</td><td>v14 / M</td><td>2×2</td><td>342 B</td><td>1368 B</td><td>10</td><td>13.4 KB/s</td></tr>
+              <tr><td>稳传 · 默认</td><td>v12 / M</td><td>1×1</td><td>267 B</td><td>267 B</td><td>7</td><td>1.8 KB/s</td></tr>
               <tr><td>高速 · 近距离</td><td>v20 / L</td><td>2×2</td><td>838 B</td><td>3352 B</td><td>15</td><td>49.1 KB/s</td></tr>
               <tr><td>极速 · 贴屏</td><td>v20 / L</td><td>3×3</td><td>838 B</td><td>7542 B</td><td>20</td><td>147.3 KB/s</td></tr>
             </tbody>
@@ -542,7 +553,7 @@ var LIB_JSQR = [
   'https://unpkg.com/jsqr@1.4.0',
   'https://cdn.jsdelivr.net/gh/cozmo/jsQR@master/dist/jsQR.js'
 ];
-var jsqrLoadedFrom = '';
+var jsqrLoadedFrom = '', qrLoadedFrom = '';
 
 function loadScript(url){
   return new Promise(function(res, rej){
@@ -838,27 +849,34 @@ function createReceiver(){
         this.session = f.session;
       }
       if (f.type === T_META){
+        if (!f.meta || !Number.isInteger(f.meta.T) || f.meta.T < 1 ||
+            (this.total && f.meta.T !== this.total)){ this.bad++; return 'bad'; }
+        var first = !this.meta;
         this.meta = f.meta;
-        if (f.meta && f.meta.T) this._initTotal(f.meta.T);
-        return 'meta';
+        this._initTotal(f.meta.T);
+        if (this.got === this.total && !this.done) this.finish();
+        return first ? 'meta' : 'meta-repeat';
       }
       if (f.type === T_DATA){
         if (!f.total || f.total < 1) { this.bad++; return 'bad'; }
+        if (f.seq >= f.total || (this.total && f.total !== this.total)){ this.bad++; return 'bad'; }
         this._initTotal(f.total);
-        if (f.seq >= this.total){ this.bad++; return 'bad'; }
         if (this.flags[f.seq]){ this.dup++; return 'dup'; }
         this.flags[f.seq] = 1;
         this.chunks[f.seq] = new Uint8Array(f.payload);
         this.got++; this.bytesGot += f.payload.length;
-        if (this.got === this.total) this.finish();
+        if (this.got === this.total && this.meta) this.finish();
         return 'new';
       }
       return 'bad';
     },
-    missing: function(){
+    missing: function(limit){
       var out = [];
       if (!this.flags) return out;
-      for (var i = 0; i < this.total; i++) if (!this.flags[i]) out.push(i);
+      for (var i = 0; i < this.total; i++){
+        if (!this.flags[i]) out.push(i);
+        if (limit && out.length >= limit) break;
+      }
       return out;
     },
     finish: function(){
@@ -906,12 +924,12 @@ for (var ti = 0; ti < tabs.length; ti++){
 /* ============================================================
    发送端
    ============================================================ */
-var cfg = { version: 20, ec: 'L', mode: 'binary', chunk: 0, fps: 15, cell: 4,
-            metaEvery: 48, loop: true, prerender: true, grid: 2, compress: 'auto' };
+var cfg = { version: 12, ec: 'M', mode: 'binary', chunk: 0, fps: 7, cell: 8,
+            metaEvery: 16, loop: true, prerender: true, grid: 1, compress: 'auto' };
 var tx = {
   raw: null, bytes: null, name: '', type: '', size: 0, crc: '',
   rawSize: 0, comp: 0,
-  session: 0, total: 0, chunk: 0, plan: null, pos: 0,
+  session: 0, total: 0, wireChunk: 0, wireBytes: null, repair: null, plan: null, pos: 0,
   playing: false, raf: null, nextAt: 0, cycles: 0, stall: 0,
   shown: 0, codesShown: 0, fpsAt: 0, uiAt: 0, gridAt: 0
 };
@@ -921,7 +939,7 @@ var tx = {
   var sel = $('cfgVersion'), html = '';
   for (var v = 1; v <= 40; v++){
     var n = 17 + 4 * v;
-    html += '<option value="' + v + '"' + (v === 20 ? ' selected' : '') + '>v' + v + ' · '
+    html += '<option value="' + v + '"' + (v === cfg.version ? ' selected' : '') + '>v' + v + ' · '
       + n + '×' + n + ' · ' + CAP.L[v - 1] + 'B(L)</option>';
   }
   sel.innerHTML = html;
@@ -961,8 +979,8 @@ function updateTxEstimate(){
     tx.total = Math.ceil(tx.size / cfg.chunk) || 1;
     var groups = Math.ceil(tx.total / per);
     $('txTotal').textContent = tx.total + ' 片 × ' + cfg.chunk + ' B → ' + groups + ' 帧';
-    var metaFrames = cfg.metaEvery > 0 ? Math.ceil(groups / cfg.metaEvery) + 1 : 0;
-    $('txCycle').textContent = fmtSec((groups + metaFrames) / cfg.fps);
+    var metaFrames = cfg.metaEvery > 0 ? Math.ceil(groups / cfg.metaEvery) : 1;
+    $('txCycle').textContent = fmtSec(groups / cfg.fps + metaFrames * Math.max(0.38, 1 / cfg.fps));
   } else {
     $('txTotal').textContent = '—';
     $('txCycle').textContent = '—';
@@ -983,7 +1001,7 @@ function updateTxEstimate(){
 });
 $('cfgCompress').addEventListener('change', function(){
   $('txPreset').textContent = '自定义';
-  if (tx.raw) applyCompression().then(rebuildPlan);
+  if (tx.raw){ stopPlay(); applyCompression().then(rebuildPlan); }
   else { cfg.compress = this.value; rebuildPlan(); }
 });
 /* 帧率改变无需重建计划，rAF 循环下一帧即生效 */
@@ -1007,6 +1025,7 @@ $('cfgPrerender').addEventListener('change', function(){
 
 /* 预设 */
 var PRESETS = {
+  stable:   { v: 12, ec: 'M', mode: 'binary', fps: 7, cell: 8, meta: 16, grid: 1, label: '稳传 · 默认' },
   safe:     { v: 8,  ec: 'Q', mode: 'binary', fps: 5,  cell: 8, meta: 16, grid: 1, label: '保守 · 远距离' },
   balanced: { v: 14, ec: 'M', mode: 'binary', fps: 10, cell: 5, meta: 32, grid: 2, label: '均衡' },
   fast:     { v: 20, ec: 'L', mode: 'binary', fps: 15, cell: 4, meta: 48, grid: 2, label: '高速 · 近距离' },
@@ -1093,7 +1112,7 @@ function loadTxFile(file){
 function metaJson(){
   return JSON.stringify({ n: tx.name, s: tx.size, t: tx.type, c: tx.crc,
                           k: cfg.chunk, T: tx.total, z: tx.comp, r: tx.rawSize,
-                          g: cfg.grid });
+                          g: tx.repair ? 1 : cfg.grid });
 }
 function buildDataFrame(seq){
   var start = seq * cfg.chunk, end = Math.min(tx.size, start + cfg.chunk);
@@ -1111,7 +1130,6 @@ function buildMetaFrame(){ return buildFrame(T_META, tx.session, utf8enc(metaJso
    主线程再用「小图整数倍放大」画出来，开销极小。
    ============================================================ */
 var ENC_SRC = [
-  'self.importScripts(' + JSON.stringify(LIB_QR[0]) + ');',
   'var mk = self.qrcode;',
   'self.onmessage = function(e){',
   '  var d = e.data, out = [], bufs = [];',
@@ -1144,7 +1162,7 @@ function encShutdown(){
 function encInit(n){
   encShutdown();
   if (!n || typeof Worker !== 'function') return 0;
-  try { enc.url = URL.createObjectURL(new Blob([ENC_SRC], { type: 'text/javascript' })); }
+  try { enc.url = URL.createObjectURL(new Blob(['self.importScripts(' + JSON.stringify(qrLoadedFrom || LIB_QR[0]) + ');\n', ENC_SRC], { type: 'text/javascript' })); }
   catch(e){ return 0; }
   for (var i = 0; i < n; i++){
     try {
@@ -1154,12 +1172,23 @@ function encInit(n){
         delete enc.pending[d.id];
         if (cb) cb(d.tiles);
       };
-      w.onerror = function(){};
+      w.onerror = function(){
+        var worker = this, index = enc.workers.indexOf(worker);
+        if (index < 0) return;
+        var cb = enc.pending[worker.job];
+        delete enc.pending[worker.job];
+        enc.workers.splice(index, 1);
+        enc.size = enc.workers.length;
+        worker.terminate();
+        if (cb) cb(null);
+        $('txEngine').value = enc.size ? (enc.size + ' Worker 并行编码') : '主线程编码';
+      };
       w.busy = false;
       enc.workers.push(w);
     } catch(e){ break; }
   }
   enc.size = enc.workers.length;
+  URL.revokeObjectURL(enc.url); enc.url = '';
   return enc.size;
 }
 /* 把一组字符串交给空闲编码 worker；返回 false 表示当前无空闲线程 */
@@ -1170,10 +1199,10 @@ function encSubmit(strs, cb){
   }
   if (!w) return false;
   var id = ++enc.seq;
-  w.busy = true;
-  enc.pending[id] = function(tiles){ w.busy = false; cb(tiles); };
+  w.busy = true; w.job = id;
+  enc.pending[id] = function(tiles){ w.busy = false; w.job = 0; cb(tiles); };
   try { w.postMessage({ id: id, strs: strs, v: cfg.version, ec: cfg.ec }); }
-  catch(e){ w.busy = false; delete enc.pending[id]; return false; }
+  catch(e){ w.busy = false; w.job = 0; delete enc.pending[id]; return false; }
   return true;
 }
 
@@ -1243,7 +1272,9 @@ function storeTiles(pos, tiles, len){
   ensureCache();
   var off = document.createElement('canvas');
   var info;
-  try { info = drawTiles(off, tiles, cfg); } catch(e){ return null; }
+  var single = tx.plan[pos][0] < 0 || tx.repair;
+  var layout = single ? { grid: 1, cell: cfg.cell, version: cfg.version } : cfg;
+  try { info = drawTiles(off, tiles, layout); } catch(e){ return null; }
   var rec = { canvas: off, info: info, len: len, ids: tx.plan[pos] };
   if (!qrCache.map[pos]) qrCache.count++;
   qrCache.map[pos] = rec;
@@ -1271,9 +1302,11 @@ function requestFrame(pos, cb){
   if (qrCache.inflight[pos]) return true;
   if (enc.size <= 0) return false;
   var d = strsForPos(pos);
-  qrCache.inflight[pos] = 1;
+  var pending = qrCache.inflight;
+  pending[pos] = 1;
   var sent = encSubmit(d.strs, function(tiles){
-    delete qrCache.inflight[pos];
+    if (pending !== qrCache.inflight) return;
+    delete pending[pos];
     var rec = storeTiles(pos, tiles, d.len);
     if (cb) cb(rec);
   });
@@ -1295,7 +1328,7 @@ function prewarm(){
     if (token !== prewarmToken || !tx.plan) return;
     var launched = 0;
     /* 从播放位往后找还没算的帧，喂满所有空闲线程 */
-    for (var k = 0; k < n && launched < 32; k++){
+    for (var k = 0; k < lim && launched < 32; k++){
       var pos = (tx.pos + k) % n;
       if (qrCache.map[pos] || qrCache.inflight[pos]) continue;
       if (ringDist(pos, tx.pos, n) >= lim) break;      /* 超出窗口不预算 */
@@ -1306,7 +1339,7 @@ function prewarm(){
     $('txPrewarm').textContent = ready >= lim
       ? (ready + ' 帧就绪（窗口 ' + lim + '/' + n + '）· ' + (performance.now() - t0).toFixed(0) + ' ms')
       : (ready + ' / ' + lim + ' 帧就绪（共 ' + n + '）…');
-    if (token === prewarmToken) setTimeout(pump, 30);
+    if (token === prewarmToken && ready < n) setTimeout(pump, 30);
   }
   if (enc.size > 0) pump();
   else {
@@ -1329,24 +1362,77 @@ function prewarm(){
 
 /* 播放计划：每项是一帧要显示的分片序号数组；[-1] 表示 META 帧
    多码模式下每帧承载 grid² 个分片 */
-function rebuildPlan(){
+function makePlaybackPlan(total, per, interval, selected){
+  var n = selected ? selected.length : total, plan = [[-1]];
+  for (var i = 0; i < n; i += per){
+    if (interval > 0 && i > 0 && (i / per) % interval === 0) plan.push([-1]);
+    var group = [];
+    for (var k = i; k < Math.min(i + per, n); k++) group.push(selected ? selected[k] : k);
+    plan.push(group);
+  }
+  return plan;
+}
+function resetRepairControls(){
+  $('btnRepair').disabled = !tx.bytes;
+  $('btnRepairClear').disabled = !tx.repair;
+  $('txRepairMsg').textContent = tx.repair ? '补传 ' + tx.repair.length + ' 片 · 沿用原会话，慢速单码' : '';
+}
+function rebuildPlan(selected){
+  var wasPlaying = tx.playing;
+  if (wasPlaying) stopPlay();
   updateTxEstimate();
   invalidateCache();
-  if (!tx.bytes){ tx.plan = null; $('txPrewarm').textContent = '—'; return; }
-  var per = codesPerFrame(), plan = [], i, groupIdx = 0;
-  plan.push([-1]);                              /* 开头先给一帧 META，接收端立刻拿到元信息 */
-  for (i = 0; i < tx.total; i += per){
-    if (cfg.metaEvery > 0 && groupIdx > 0 && groupIdx % cfg.metaEvery === 0) plan.push([-1]);
-    var g = [];
-    for (var j = i; j < Math.min(i + per, tx.total); j++) g.push(j);
-    plan.push(g);
-    groupIdx++;
+  if (!tx.bytes){ tx.plan = null; resetRepairControls(); $('txPrewarm').textContent = '—'; return; }
+  if (tx.wireBytes !== tx.bytes || tx.wireChunk !== cfg.chunk){
+    if (tx.wireBytes) tx.session = ((tx.session + 1) >>> 0) || 1;
+    tx.wireBytes = tx.bytes; tx.wireChunk = cfg.chunk;
+    tx.crc = hex8(crc32(tx.bytes));
+    $('txCrc').textContent = tx.crc;
+    $('txRepairCode').value = '';
+    selected = null;
   }
-  tx.plan = plan;
+  tx.repair = Array.isArray(selected) ? selected : null;
+  tx.plan = makePlaybackPlan(tx.total, tx.repair ? 1 : codesPerFrame(), cfg.metaEvery, tx.repair);
+  if (tx.repair) $('txCycle').textContent = fmtSec(tx.plan.reduce(function(ms, _, i){ return ms + holdMs(i); }, 0) / 1000);
   tx.pos = 0; tx.cycles = 0;
+  resetRepairControls();
   renderCurrent(true);
   drawTxGrid();
-  prewarm();
+  if (wasPlaying) startPlay();
+  else prewarm();
+}
+function parseRepairCode(text, session, total){
+  var m = /^OQ1:([0-9A-F]{8}):([0-9]+(?:,[0-9]+)*)$/i.exec(text.trim());
+  if (!m || parseInt(m[1], 16) !== session) return null;
+  var ids = Array.from(new Set(m[2].split(',').map(Number))).sort(function(a,b){ return a-b; });
+  if (!ids.length || ids.length > 500 || ids[0] < 1 || ids[ids.length - 1] > total) return null;
+  return ids.map(function(n){ return n - 1; });
+}
+$('btnRepair').addEventListener('click', function(){
+  if (!tx.bytes) return;
+  var ids = parseRepairCode($('txRepairCode').value, tx.session, tx.total);
+  if (!ids){ $('txRepairMsg').textContent = '补传码无效或不属于当前会话，请保留原文件和分片设置。'; return; }
+  rebuildPlan(ids);
+  if (!tx.playing) startPlay();
+});
+$('btnRepairClear').addEventListener('click', function(){ rebuildPlan(); });
+
+/* 轮换位置不需要重新编码，直接从缓存位图复制二维码连同静默区。 */
+function paintPlaybackFrame(ctx, rec, cycle){
+  var g = rec.info.grid, tile = rec.info.tilePx, count = rec.info.count, per = g * g;
+  if (g === 1 || cycle % per === 0){ ctx.drawImage(rec.canvas, 0, 0); return; }
+  var gap = (rec.info.px - g * tile) / (g + 1), stride = tile + gap;
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, rec.info.px, rec.info.px);
+  for (var i = 0; i < count; i++){
+    var dst = (i + cycle) % per;
+    ctx.drawImage(rec.canvas, gap + (i % g) * stride, gap + Math.floor(i / g) * stride, tile, tile,
+                  gap + (dst % g) * stride, gap + Math.floor(dst / g) * stride, tile, tile);
+  }
+}
+function holdMs(pos){
+  var min = tx.plan[pos][0] < 0 ? 380 : (tx.repair ? 250 : 0);
+  return Math.max(min, 1000 / cfg.fps);
 }
 
 /* force=true 强制刷新文字标签；播放中默认节流，避免 DOM 更新拖慢帧率。
@@ -1362,13 +1448,13 @@ function renderCurrent(force, recIn){
 
   var canvas = $('txCanvas');
   if (canvas.width !== rec.info.px){ canvas.width = rec.info.px; canvas.height = rec.info.px; }
-  canvas.getContext('2d').drawImage(rec.canvas, 0, 0);
+  paintPlaybackFrame(canvas.getContext('2d'), rec, tx.cycles);
   if (canvas.style.display !== 'block'){
     canvas.style.display = 'block';
     $('txStagePlaceholder').style.display = 'none';
     $('txStage').classList.remove('empty');
   }
-  canvas.style.maxWidth = rec.info.px + 'px';
+  /* 固定预览尺寸，切换 META/数据帧时不移动显示区域。 */
 
   tx.shown++;
   tx.codesShown += ids.length;
@@ -1381,7 +1467,7 @@ function renderCurrent(force, recIn){
     $('txFrameLabel').textContent = lbl + ' · 播放位 ' + (tx.pos + 1) + '/' + tx.plan.length
       + ' · 第 ' + (tx.cycles + 1) + ' 圈';
     $('txQrInfo').textContent = 'v' + rec.info.version + ' ' + cfg.ec
-      + (cfg.grid > 1 ? (' · ' + cfg.grid + '×' + cfg.grid + ' 码') : '')
+      + (rec.info.grid > 1 ? (' · ' + rec.info.grid + '×' + rec.info.grid + ' 码') : '')
       + ' · ' + rec.info.px + 'px · ' + rec.len + ' B/帧';
     $('txBar').style.width = ((tx.pos + 1) / tx.plan.length * 100).toFixed(1) + '%';
   }
@@ -1434,8 +1520,7 @@ function nextFrame(step){
 function playLoop(ts){
   if (!tx.playing) return;
   tx.raf = requestAnimationFrame(playLoop);
-  var interval = 1000 / cfg.fps;
-  if (!tx.nextAt) tx.nextAt = ts;
+  if (!tx.nextAt) tx.nextAt = ts + holdMs(tx.pos);
   if (ts + 1 < tx.nextAt) return;
 
   var n = tx.plan.length, next = tx.pos + 1;
@@ -1447,7 +1532,7 @@ function playLoop(ts){
   if (!rec){
     requestFrame(next);              /* 催一下编码线程 */
     tx.stall++;
-    tx.nextAt = ts + interval;       /* 等一拍，不推进时间轴（避免追帧风暴） */
+    tx.nextAt = ts + Math.min(45, holdMs(tx.pos)); /* 缓存未就绪，不跳帧。 */
     if (tx.stall === 8){
       $('txState').textContent = '播放中 · 等待编码（可降多码/版本，或加编码线程）';
     }
@@ -1460,16 +1545,14 @@ function playLoop(ts){
     tx.stall = 0;
     if (tx.playing) $('txState').textContent = '播放中 · 目标 ' + cfg.fps + ' fps';
   }
-  var steps = 0;
-  while (ts + 1 >= tx.nextAt && steps < 4){ tx.nextAt += interval; steps++; }
-  if (ts - tx.nextAt > 200) tx.nextAt = ts + interval;   /* 落后太多则重同步 */
   if (next === 0 && tx.pos !== 0) tx.cycles++;
   tx.pos = next;
   renderCurrent(false, rec);
+  tx.nextAt = ts + holdMs(next);   /* 不追帧：当前二维码至少留足扫描时间。 */
 }
 
 function startPlay(){
-  if (!tx.plan) return;
+  if (!tx.plan || tx.playing) return;
   readCfg();
   prewarm();
   tx.playing = true;
@@ -1502,6 +1585,8 @@ $('btnReset').addEventListener('click', function(){
   invalidateCache();
   tx.raw = null; tx.bytes = null; tx.plan = null; tx.pos = 0; tx.cycles = 0; tx.total = 0;
   tx.comp = 0; tx.rawSize = 0; tx.stall = 0;
+  tx.wireBytes = null; tx.wireChunk = 0; tx.repair = null;
+  $('txRepairCode').value = ''; resetRepairControls();
   $('txRealFps').textContent = '—';
   $('txPrewarm').textContent = '—';
   $('txComp').textContent = '—';
@@ -1526,14 +1611,14 @@ var rx = {
   recv: createReceiver(), stream: null, raf: null, running: false,
   canvas: document.createElement('canvas'),
   decodeCount: 0, lastFpsAt: 0, fpsWin: 0, codeWin: 0, startAt: 0, blobUrl: null,
-  busy: 0, gridHint: 0, engine: ''
+  busy: 0, gridHint: 0, engine: '', scanId: 0, videoTick: false,
+  sample: 0, tileCursor: 0, lastVideoTime: -1, uiAt: 0
 };
 
 /* ============================================================
    Worker 解码池：把画面切成 g×g 块并行解码（突破单线程 jsQR 瓶颈）
    ============================================================ */
 var WORKER_SRC = [
-  'self.importScripts(' + JSON.stringify(JSQR_URL) + ');',
   'var fn = self.jsQR || self.jsqr || (self.default && self.default.jsQR);',
   'self.onmessage = function(e){',
   '  var d = e.data;',
@@ -1562,7 +1647,7 @@ function poolInit(n){
   poolShutdown();
   if (!n || typeof Worker !== 'function') return 0;
   var url;
-  try { url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })); }
+  try { url = URL.createObjectURL(new Blob(['self.importScripts(' + JSON.stringify(jsqrLoadedFrom || JSQR_URL) + ');\n', WORKER_SRC], { type: 'text/javascript' })); }
   catch(e){ return 0; }
   for (var i = 0; i < n; i++){
     try {
@@ -1572,7 +1657,18 @@ function poolInit(n){
         delete pool.pending[d.id];
         if (cb) cb(d.codes || []);
       };
-      w.onerror = function(){ /* 单个 worker 出错则整体回退主线程 */ };
+      w.onerror = function(){
+        var worker = this, index = pool.workers.indexOf(worker);
+        if (index < 0) return;
+        var cb = pool.pending[worker.job];
+        delete pool.pending[worker.job];
+        pool.workers.splice(index, 1);
+        pool.size = pool.workers.length;
+        worker.terminate();
+        rx.engine = pool.size ? (pool.size + ' Worker 并行') : '主线程';
+        $('rxEngine').textContent = rx.engine;
+        if (cb) cb(null);
+      };
       w.busy = false;
       pool.workers.push(w);
     } catch(e){ break; }
@@ -1592,31 +1688,31 @@ function poolDecode(imgData, inv, cb){
   for (var i = 0; i < pool.workers.length; i++){
     if (!pool.workers[i].busy){ w = pool.workers[i]; break; }
   }
-  if (!w) { cb(null); return false; }
+  if (!w) return false;
   var id = ++pool.seq;
-  w.busy = true;
-  pool.pending[id] = function(codes){ w.busy = false; cb(codes); };
+  w.busy = true; w.job = id;
+  pool.pending[id] = function(codes){ w.busy = false; w.job = 0; cb(codes); };
   var buf = imgData.data.buffer;
   try { w.postMessage({ id: id, buf: buf, w: imgData.width, h: imgData.height, inv: inv }, [buf]); }
-  catch(e){ w.busy = false; delete pool.pending[id]; cb(null); return false; }
+  catch(e){ w.busy = false; w.job = 0; delete pool.pending[id]; return false; }
   return true;
 }
 
 /* 生成待解码分块：网格切块 + 整幅回退 */
-function makeTiles(ctx, dw, dh, g){
+function makeTiles(ctx, dw, dh, g, indices){
   var tiles = [];
   if (g <= 1){ tiles.push(ctx.getImageData(0, 0, dw, dh)); return tiles; }
   /* 每块向外扩 6% 以容忍拍摄畸变/透视 */
   var tw = dw / g, th = dh / g, pad = 0.06;
-  for (var r = 0; r < g; r++){
-    for (var c = 0; c < g; c++){
+  var ids = indices || Array.from({ length: g * g }, function(_, i){ return i; });
+  for (var i = 0; i < ids.length; i++){
+      var r = Math.floor(ids[i] / g), c = ids[i] % g;
       var x0 = Math.max(0, Math.floor((c - pad) * tw));
       var y0 = Math.max(0, Math.floor((r - pad) * th));
       var x1 = Math.min(dw, Math.ceil((c + 1 + pad) * tw));
       var y1 = Math.min(dh, Math.ceil((r + 1 + pad) * th));
       if (x1 - x0 < 40 || y1 - y0 < 40) continue;
       tiles.push(ctx.getImageData(x0, y0, x1 - x0, y1 - y0));
-    }
   }
   return tiles;
 }
@@ -1662,7 +1758,7 @@ function updateRxUI(){
   $('rxBar').style.width = pct.toFixed(1) + '%';
   $('rxSession').textContent = r.session === null ? '会话 —' : ('会话 ' + hex8(r.session));
   if (r.meta){
-    $('rxName').textContent = esc(r.meta.n || '—');
+    $('rxName').textContent = r.meta.n || '—';
     $('rxSize').textContent = fmtBytes(r.meta.s) + '（' + r.meta.s + ' B）';
   } else if (r.total){
     $('rxName').textContent = '（等待 META 帧）';
@@ -1670,17 +1766,30 @@ function updateRxUI(){
   }
   var miss = r.total ? r.total - r.got : 0;
   if (!r.total) $('rxMissing').textContent = '—';
-  else if (miss === 0) $('rxMissing').textContent = '无';
+  else if (miss === 0) $('rxMissing').textContent = r.meta ? '无' : '分片齐全，等待 META 校验信息';
   else {
-    var m = r.missing().slice(0, 14).join(', ');
+    var m = r.missing(14).map(function(i){ return i + 1; }).join(', ');
     $('rxMissing').textContent = miss + ' 片：' + m + (miss > 14 ? ' …' : '');
   }
+  $('btnCopyRepair').disabled = !miss || miss > 500;
+  if (!miss) $('rxRepairCode').hidden = true;
   if (rx.startAt){
     var sec = (performance.now() - rx.startAt) / 1000;
     $('kpiSpeed').textContent = fmtBytes(sec > 0 ? Math.round(r.bytesGot / sec) : 0) + '/s';
   }
   drawRxGrid();
 }
+
+$('btnCopyRepair').addEventListener('click', function(){
+  var r = rx.recv;
+  if (!r.total || r.total === r.got || r.total - r.got > 500) return;
+  var input = $('rxRepairCode');
+  var code = 'OQ1:' + hex8(r.session) + ':' + r.missing().map(function(i){ return i + 1; }).join(',');
+  function show(){ input.value = code; input.hidden = false; input.select(); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){ rxLog('补传码已复制，可粘贴到发送端。', 'ok'); }, show);
+  } else show();
+});
 
 /* 若 META 标记了压缩，则在完成后解压还原 */
 function finalizePayload(){
@@ -1712,11 +1821,12 @@ function onComplete(){
     : (okv ? ('通过 · CRC32 ' + res0.crc) : ('失败 · 收到 ' + res0.crc + ' / 期望 ' + res0.expect));
   rxLog('全部分片到齐 · 传输层 CRC32 ' + res0.crc + (okv === false ? ' <b>校验失败</b>' : ''),
         okv === false ? 'err' : 'ok');
+  if (okv !== true){ completing = false; stopCam(true); return; }
   stopCam(true);
   finalizePayload().then(function(res){
     completing = false;
-    if (!res) return;
-    $('rxName').textContent = esc(res.name);
+    if (!res || rx.recv.result !== res0 || (rx.recv.meta.z && (!res.inflated || res.rawOk === false))) return;
+    $('rxName').textContent = res.name;
     $('rxSize').textContent = fmtBytes(res.bytes.length) + '（' + res.bytes.length + ' B）'
       + (res.inflated ? ' · 已解压' : '');
     $('btnDownload').disabled = false;
@@ -1761,7 +1871,9 @@ $('btnDownload').addEventListener('click', function(){
 
 $('btnRxReset').addEventListener('click', function(){
   rx.recv.reset();
-  rx.startAt = 0; rx.decodeCount = 0; rx.gridHint = 0; rx.busy = 0; completing = false;
+  rx.startAt = rx.running ? performance.now() : 0;
+  rx.decodeCount = 0; rx.gridHint = 0; rx.busy = 0; rx.scanId++; completing = false;
+  $('rxRepairCode').hidden = true;
   $('btnDownload').disabled = true;
   $('rxVerify').textContent = '—';
   $('rxName').textContent = '—';
@@ -1810,7 +1922,8 @@ function startCam(){
     $('btnCamStart').disabled = true; $('btnCamStop').disabled = false;
     rx.running = true;
     rx.startAt = performance.now();
-    rx.lastFpsAt = performance.now(); rx.fpsWin = 0;
+    rx.lastFpsAt = performance.now(); rx.fpsWin = 0; rx.codeWin = 0;
+    rx.sample = 0; rx.tileCursor = 0; rx.lastVideoTime = -1;
     var s = stream.getVideoTracks()[0].getSettings();
     rxLog('摄像头已开启 · ' + (s.width || '?') + '×' + (s.height || '?'), 'ok');
     listDevices();
@@ -1820,8 +1933,12 @@ function startCam(){
   });
 }
 function stopCam(silent){
-  rx.running = false;
-  if (rx.raf){ cancelAnimationFrame(rx.raf); rx.raf = null; }
+  rx.running = false; rx.scanId++; rx.busy = 0;
+  if (rx.raf !== null){
+    if (rx.videoTick) $('rxVideo').cancelVideoFrameCallback(rx.raf);
+    else cancelAnimationFrame(rx.raf);
+    rx.raf = null;
+  }
   if (rx.stream){
     rx.stream.getTracks().forEach(function(t){ t.stop(); });
     rx.stream = null;
@@ -1846,29 +1963,34 @@ $('rxScale').addEventListener('change', function(){
 $('rxWorkers').addEventListener('change', function(){
   var n = parseInt(this.value, 10) || 0;
   var got = poolInit(n);
+  rx.scanId++; rx.busy = 0;
   rx.engine = got > 0 ? (got + ' Worker 并行') : '主线程';
   $('rxEngine').textContent = rx.engine;
   rxLog('解码引擎切换为：' + rx.engine, 'ok');
 });
 $('rxGridSel').addEventListener('change', function(){ rx.gridHint = 0; });
 
-/* 当前解码网格：手动优先，其次 META 提示，默认 2（并始终带整幅回退） */
+/* 当前解码网格：手动优先，其次 META 提示，未知时先扫整幅。 */
 function activeGrid(){
   var sel = $('rxGridSel').value;
   if (sel !== 'auto') return Math.max(1, Math.min(4, parseInt(sel, 10) || 1));
   var m = rx.recv.meta;
   if (m && m.g) return Math.max(1, Math.min(4, m.g));
   if (rx.gridHint) return rx.gridHint;
-  return 2;
+  return 1;
 }
 
 /* 从 video 抽帧 → 网格切块 → （Worker 池 / 主线程）并行解码 */
 function scanLoop(){
   if (!rx.running) return;
-  rx.raf = requestAnimationFrame(scanLoop);
   var v = $('rxVideo');
-  if (!v.videoWidth || !v.videoHeight || v.readyState < 2) return;
-  if (rx.busy > 0) return;      /* 上一帧未解完则跳过，避免任务堆积 */
+  rx.videoTick = typeof v.requestVideoFrameCallback === 'function';
+  rx.raf = rx.videoTick ? v.requestVideoFrameCallback(scanLoop) : requestAnimationFrame(scanLoop);
+  if (!v.videoWidth || !v.videoHeight || v.readyState < 2 || rx.busy > 0) return;
+  if (!rx.videoTick && rx.lastVideoTime === v.currentTime) return;
+  var budget = pool.size ? poolFree() : 1;
+  if (!budget) return;
+  rx.lastVideoTime = v.currentTime;
 
   var want = parseInt($('rxScale').value, 10);
   var crop = $('rxCrop').value;
@@ -1886,8 +2008,15 @@ function scanLoop(){
 
   var g = activeGrid();
   var inv = $('rxInvert').checked ? 'attemptBoth' : 'dontInvert';
-  var tiles = makeTiles(ctx, dw, dh, g);
-  if (g > 1) tiles.push(ctx.getImageData(0, 0, dw, dh));   /* 整幅兜底 */
+  var tiles, per = g * g;
+  if (g === 1 || (rx.sample++ % 5 === 0)){
+    /* META 和补传使用整屏单码；多码模式间歇扫整幅，不占每一拍。 */
+    tiles = makeTiles(ctx, dw, dh, 1);
+  } else {
+    var indices = [];
+    for (var c = 0; c < Math.min(budget, per); c++) indices.push(rx.tileCursor++ % per);
+    tiles = makeTiles(ctx, dw, dh, g, indices);
+  }
 
   rx.fpsWin++;
   var now = performance.now();
@@ -1898,24 +2027,26 @@ function scanLoop(){
   }
 
   if (pool.size > 0){
+    var scanId = rx.scanId;
     rx.busy = tiles.length;
     for (var i = 0; i < tiles.length; i++){
-      (function(t){
-        var sent = poolDecode(t, inv, function(codes){
-          rx.busy--;
-          if (codes && codes.length){
-            for (var k = 0; k < codes.length; k++) acceptCode(codes[k]);
-          }
-          if (rx.busy <= 0){ rx.busy = 0; updateRxUI(); }
-        });
-        if (!sent){ rx.busy--; decodeMain(t, inv); }   /* 无空闲 worker → 本块转主线程 */
-      })(tiles[i]);
+      if (!poolDecode(tiles[i], inv, function(codes){
+        if (scanId !== rx.scanId) return;
+        rx.busy--;
+        if (codes) for (var k = 0; k < codes.length; k++) acceptCode(codes[k]);
+        if (rx.busy === 0) updateRxUIThrottled(now);
+      })) rx.busy--;    /* 无线程时等下一次新摄像帧，不在主线程补算。 */
     }
-    if (rx.busy <= 0){ rx.busy = 0; updateRxUI(); }
   } else {
     for (var j = 0; j < tiles.length; j++) decodeMain(tiles[j], inv);
-    updateRxUI();
+    updateRxUIThrottled(now);
   }
+
+}
+
+function updateRxUIThrottled(now){
+  if (now - rx.uiAt < 150) return;
+  rx.uiAt = now; updateRxUI();
 }
 
 function decodeMain(t, inv){
@@ -1947,14 +2078,15 @@ function handleCode(code, logf, skipUI){
     lastAcceptLogAt = performance.now();
     logf('帧 CRC 校验失败，已丢弃', 'err');
   }
-  if (st === 'meta'){
+  if (st === 'meta' || st === 'meta-repeat'){
     var m = rx.recv.meta || {};
     if (m.g) rx.gridHint = m.g;
+    if (st === 'meta')
     logf('收到 META：' + esc(m.n || '?') + ' · ' + fmtBytes(m.s) + ' · ' + (rx.recv.total || '?') + ' 片'
       + (m.z ? ' · deflate' : '') + (m.g ? (' · ' + m.g + '×' + m.g + ' 码') : ''), 'ok');
   }
   if (st === 'new' && before !== rx.recv.total) logf('开始接收，共 ' + rx.recv.total + ' 片', 'ok');
-  if (!skipUI) updateRxUI();
+  if (!skipUI || rx.recv.done) updateRxUI();
   if (rx.recv.done && rx.recv.result && $('btnDownload').disabled) onComplete();
 }
 
@@ -2025,15 +2157,15 @@ $('btnTest').addEventListener('click', function(){
   var seqList = [-1];
   for (var s = 0; s < total; s++) seqList.push(s);
 
-  /* 丢帧模拟：第一轮丢 20%，第二轮补齐 */
+  /* 可重复的补传回归：第一轮跳过固定分片，第二轮只重发漏掉的片。 */
   var rounds = [];
   if ($('tsDrop').checked){
-    var r1 = seqList.filter(function(){ return Math.random() > 0.2; });
-    if (r1.indexOf(-1) < 0) r1.unshift(-1);
-    rounds.push(r1);
-    rounds.push(seqList.slice());
+    var lost = seqList.filter(function(id){ return id >= 0 && id % 5 === 0; });
+    rounds.push(seqList.filter(function(id){ return id < 0 || id % 5 !== 0; }));
+    rounds.push([-1].concat(lost));
+    tsLog('模拟漏收 ' + lost.length + ' 片，第二轮只补传这些分片');
   } else {
-    rounds.push(seqList.slice());
+    rounds.push(seqList);
   }
 
   var recv = createReceiver();
@@ -2154,7 +2286,8 @@ drawTxGrid();
 drawRxGrid();
 updateRxUI();
 
-loadFirst(LIB_QR, function(){ return typeof window.qrcode === 'function'; }).then(function(ok){
+loadFirst(LIB_QR, function(){ return typeof window.qrcode === 'function'; },
+  function(u){ qrLoadedFrom = u; }).then(function(ok){
   if (!ok){
     setBadge($('libQr'), 'err', '编码库加载失败');
     $('txEngine').value = '不可用';
