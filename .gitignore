@@ -46,3 +46,7 @@ bower_components
 dist
 tmp
 vendor/bundle
+
+# Keep private transfers and local maintenance notes out of the public repo
+/transfer/
+/_maintenance/
