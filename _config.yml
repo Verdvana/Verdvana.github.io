@@ -32,6 +32,8 @@ exclude:
   - .gitlab-ci.yml
   - .vscode
   - desktop.ini
+  - README.md
+  - README_update.md
   - dist
   - tmp
   - transfer
@@ -39,7 +41,6 @@ exclude:
 
 plugins: # https://jekyllrb.com/docs/plugins/
   - jekyll-remote-theme # githubpage上支持的插件见https://pages.github.com/versions/
-  - jekyll-readme-index # 使用readme做index，从而和github渲染效果一致
   - jekyll-default-layout
   - jekyll-sitemap
   - jekyll-feed
@@ -588,8 +589,7 @@ jekyll-theme-WuK: # 用了wu-kan的主题，自定义样式都在这个命名空
 
 
 readme_index:
-  enabled: true
-  with_frontmatter: true
+  enabled: false
 
 permalink: /_posts/:year-:month-:day-:title/ #生成文章的地址格式，我希望它和_posts目录下的格式一样
 # timezone: Asia/Shanghai # 解决githubpage显示时间不正确的问题，见https://www.iana.org/time-zones
