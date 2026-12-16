@@ -16,9 +16,6 @@ title: Home
 
 </div>
 
-<!-- 
-  - 微信：**[verdvana](./static/img/wechat.jpg)**
--->
 ---
 
 ## 💼 Work Experience

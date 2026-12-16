@@ -78,7 +78,7 @@
       return false;
     }
 
-    if (image.closest('nav,footer,.site-logo-area,.site-modal-content,.page-loader,#wechat-modal')) {
+    if (image.closest('nav,footer,.site-logo-area,.page-loader')) {
       return false;
     }
 

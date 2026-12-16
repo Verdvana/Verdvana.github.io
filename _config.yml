@@ -5,9 +5,6 @@ description: | # 头像背后的信息，<br/>代表换行
   Hardware<br/>
   FPGA<br/>
   MCU<br/>
-  <a href="/static/img/wechat.jpg" title="WeChat">
-    <i class="fab fa-weixin"></i>
-  </a>
   <a href="mailto:verdvana@outlook.com" title="Mail">
     <i class="fas fa-envelope"></i>
   </a>
