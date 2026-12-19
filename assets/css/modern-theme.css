@@ -70,74 +70,6 @@ pre {
   font-family: var(--font-mono);
 }
 
-body:not(.is-loaded) {
-  overflow: hidden;
-}
-
-body.is-leaving {
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.page-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  gap: 18px;
-  align-content: center;
-  background: rgba(0, 0, 0, 0.96);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.55s ease, visibility 0.55s ease;
-  pointer-events: auto;
-}
-
-.page-loader-logo {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  object-fit: cover;
-}
-
-.page-loader-line {
-  width: 92px;
-  height: 1px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.page-loader-line::before {
-  display: block;
-  width: 42%;
-  height: 100%;
-  content: "";
-  background: rgba(255, 255, 255, 0.82);
-}
-
-body.is-loaded .page-loader {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-body.loader-removed .page-loader {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.is-leaving,
-  .page-loader,
-  .page-loader-logo,
-  .page-loader-line::before {
-    animation: none;
-    transition: none;
-  }
-}
-
 * {
   scrollbar-color: rgba(45, 180, 255, 0.72) rgba(255, 255, 255, 0.035);
   scrollbar-width: thin;
@@ -261,7 +193,7 @@ body.loader-removed .page-loader {
   }
 }
 
-body > :not(#ambient-bg):not(.page-loader):not(.site-nav):not(.post-image-lightbox) {
+body > :not(#ambient-bg):not(.site-nav):not(.post-image-lightbox) {
   position: relative;
   z-index: 1;
 }

@@ -78,7 +78,7 @@
       return false;
     }
 
-    if (image.closest('nav,footer,.site-logo-area,.page-loader')) {
+    if (image.closest('nav,footer,.site-logo-area')) {
       return false;
     }
 
@@ -98,7 +98,6 @@
     previewImage.alt = sourceImage.alt || '';
     previewImage.src = src;
     lightbox.classList.add('is-active');
-    document.body.classList.remove('is-leaving');
     document.body.classList.add('post-image-lightbox-open');
 
     window.requestAnimationFrame(function () {

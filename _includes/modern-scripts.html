@@ -69,7 +69,6 @@
       previewImage.alt = sourceImage.alt || '';
       previewImage.src = largeSrc;
       lightbox.classList.add('is-active');
-      document.body.classList.remove('is-leaving');
       document.body.classList.add('post-image-lightbox-open');
 
       window.requestAnimationFrame(function () {
@@ -98,7 +97,7 @@
 
     document.addEventListener('click', function (event) {
       var image = event.target.closest && event.target.closest('img');
-      if (!image || image.closest('a.no-lightbox,.post-image-lightbox,.renovation-image-viewer,.renovation-image-container,.renovation-gallery-image,nav,footer,.site-logo-area,.page-loader')) {
+      if (!image || image.closest('a.no-lightbox,.post-image-lightbox,.renovation-image-viewer,.renovation-image-container,.renovation-gallery-image,nav,footer,.site-logo-area')) {
         return;
       }
 
@@ -116,69 +115,6 @@
       if (event.key === 'Escape' && lightbox && lightbox.classList.contains('is-active')) {
         closePostImageLightbox();
       }
-    });
-  }());
-
-  (function () {
-    var pageLoaded = false;
-
-    function markLoaded() {
-      if (pageLoaded) {
-        return;
-      }
-
-      pageLoaded = true;
-      document.body.classList.add('is-loaded');
-
-      window.setTimeout(function () {
-        document.body.classList.add('loader-removed');
-      }, 650);
-    }
-
-    window.addEventListener('load', function () {
-      window.setTimeout(markLoaded, 120);
-    });
-
-    window.setTimeout(markLoaded, 1800);
-
-    window.addEventListener('pageshow', function () {
-      document.body.classList.remove('is-leaving');
-      markLoaded();
-    });
-
-    document.addEventListener('click', function (event) {
-      var link = event.target.closest && event.target.closest('a[href]');
-      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-        return;
-      }
-
-      // Markdown image links in posts are handled by the post lightbox.
-      // Do not run the global page-leave transition for them, otherwise clicking
-      // an image wrapped in <a href="..."> can look like a frozen page.
-      if (link.closest && link.closest('.post-content') && (link.querySelector('img') || event.target.closest('.post-content img'))) {
-        return;
-      }
-
-      if (link.target && link.target !== '_self') {
-        return;
-      }
-
-      var url;
-      try {
-        url = new URL(link.href, window.location.href);
-      } catch (e) {
-        return;
-      }
-
-      if (url.origin !== window.location.origin || url.href === window.location.href || url.hash && url.pathname === window.location.pathname) {
-        return;
-      }
-
-      event.preventDefault();
-      document.body.classList.add('is-leaving');
-      window.setTimeout(function () {
-        window.location.href = url.href;
-      }, 160);
     });
   }());
 
