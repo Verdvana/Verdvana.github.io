@@ -4,24 +4,27 @@
     {% include modern-head.html %}
     {{ page.extra_head }}
   </head>
-  <body class="{{ page.body_class }}"{% if page.body_data_theme %} data-theme="{{ page.body_data_theme }}"{% endif %}>
+  <body class="{{ page.body_class }}{% if page.back_button %} has-lab-back{% endif %}"{% if page.body_data_theme %} data-theme="{{ page.body_data_theme }}"{% endif %}>
     {% unless page.hide_ambient %}
       <div id="ambient-bg"></div>
     {% endunless %}
 
     {% include modern-nav.html %}
 
+    {% if page.back_button %}
+      <a class="lab-back-link" href="{{ '/labs/' | relative_url }}" lang="en">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 8H3m0 0 4-4M3 8l4 4"/>
+        </svg>
+        Back to Labs
+      </a>
+    {% endif %}
+
     {{ content }}
 
     {% unless page.hide_footer %}
       {% include modern-footer.html %}
     {% endunless %}
-
-    {% if page.back_button %}
-      <button id="fabBack" title="返回上一层" aria-label="返回上一层">
-        <i class="fa-solid fa-arrow-left"></i>
-      </button>
-    {% endif %}
 
     {% include modern-scripts.html %}
   </body>

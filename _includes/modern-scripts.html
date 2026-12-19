@@ -118,33 +118,6 @@
     });
   }());
 
-  window.addEventListener('DOMContentLoaded', function() {
-    var backButton = document.getElementById('fabBack');
-    if (backButton) {
-      backButton.addEventListener('click', function () {
-        try {
-          if (history.length > 1) {
-            history.back();
-            return;
-          }
-        } catch (e) {}
-
-        try {
-          var u = new URL(window.location.href);
-          var p = u.pathname.replace(/\/+$/, '');
-          var idx = p.lastIndexOf('/');
-          if (idx > 0) {
-            u.pathname = p.slice(0, idx + 1);
-            window.location.assign(u.toString());
-            return;
-          }
-        } catch (e) {}
-
-        window.location.assign('{{ "/labs/" | relative_url }}');
-      });
-    }
-  });
-
   (function() {
     function setzero(i) {
       return (i < 10) ? "0" + i : i;
