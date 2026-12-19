@@ -14,6 +14,7 @@ layout: modern
         {% assign lab_files = lab_static | concat: lab_pages %}
 
         <div class="labs-grid">
+            {% assign thumb_count = 0 %}
             {% assign metas = site.data.labs | sort: "order" %}
             {% for meta in metas %}
                 {% assign found = nil %}
@@ -25,7 +26,10 @@ layout: modern
                     {% assign href = found.url | default: found.path %}
                     <a class="labs-card" href="{{ href | relative_url }}">
                         <div class="labs-thumb-wrapper">
-                            {% if meta.thumb %}<img class="labs-thumb" src="{{ meta.thumb | relative_url }}" alt="{{ meta.title }}">{% else %}<div class="labs-thumb--empty">No preview</div>{% endif %}
+                            {% if meta.thumb %}
+                                {% assign thumb_count = thumb_count | plus: 1 %}
+                                <img class="labs-thumb" src="{{ meta.thumb | relative_url }}" alt="{{ meta.title | escape }}" decoding="async"{% if thumb_count > 3 %} loading="lazy"{% endif %}>
+                            {% else %}<div class="labs-thumb--empty">No preview</div>{% endif %}
                             {% if meta.locked %}
                                 <span class="labs-lock-badge" aria-label="Password protected" title="Password protected">
                                     <i class="fas fa-lock" aria-hidden="true"></i>

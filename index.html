@@ -13,6 +13,11 @@ extra_css:
 ---
 
 <header class="hero">
+            <picture class="hero-wallpaper" aria-hidden="true">
+                <source media="(max-width: 767px)" srcset="{{ '/static/img/wallpaper-home-mobile.webp' | relative_url }}" type="image/webp">
+                <source srcset="{{ '/static/img/wallpaper-home.webp' | relative_url }}" type="image/webp">
+                <img src="{{ '/static/img/wallpaper.jpg' | relative_url }}" alt="" width="1908" height="1073" fetchpriority="high">
+            </picture>
             <h1>
                 Engineering the
                 <br/>
@@ -521,8 +526,7 @@ extra_css:
             <div class="entry-block">
                 <div class="overlay">
                 </div>
-                <div class="bg-image" style="background-image: url('/static/img/wallpaper2.jpg');">
-                </div>
+                <img class="bg-image" src="{{ '/static/img/wallpaper2.jpg' | relative_url }}" alt="" loading="lazy" decoding="async">
                 <div class="content">
                     <span class="label">Research &amp; Thoughts</span>
                     <h3>
@@ -539,8 +543,7 @@ extra_css:
             <div class="entry-block">
                 <div class="overlay">
                 </div>
-                <div class="bg-image" style="background-image: url('/static/img/wallpaper3.jpg');">
-                </div>
+                <img class="bg-image" src="{{ '/static/img/wallpaper3.jpg' | relative_url }}" alt="" loading="lazy" decoding="async">
                 <div class="content">
                     <span class="label">Experiments &amp; Tools</span>
                     <h3>
